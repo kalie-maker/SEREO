@@ -13,6 +13,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  turbopack: {
+    rules: {
+      "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
+    },
+  },
   // Permite abrir el servidor de desarrollo desde otros dispositivos de la red local
   allowedDevOrigins: ["*.local", "192.168.*.*", "10.*.*.*"],
   images: {
