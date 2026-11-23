@@ -205,7 +205,11 @@ function TablesGrid({ data, now, onOpen }: { data: WaiterData; now: number; onOp
             </div>
             <div>
               <p className={cn("text-xs font-medium", tone)}>{state}</p>
-              {s && <p className="tabular text-sm font-semibold">{formatMoney(totals.billed)}{totals.paid > 0 && <span className="ml-1 text-xs font-normal text-muted-foreground">· pend. {formatMoney(totals.due)}</span>}</p>}
+              {s && (totals.billed === 0 && hasPending ? (
+                <p className="tabular text-sm text-muted-foreground">Por confirmar {formatMoney(orders.filter((o) => o.status === "PENDING").reduce((a, o) => a + o.total_cents, 0))}</p>
+              ) : (
+                <p className="tabular text-sm font-semibold">{formatMoney(totals.billed)}{totals.paid > 0 && <span className="ml-1 text-xs font-normal text-muted-foreground">· pend. {formatMoney(totals.due)}</span>}</p>
+              ))}
             </div>
           </button>
         );

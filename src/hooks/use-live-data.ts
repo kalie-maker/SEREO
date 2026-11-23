@@ -73,7 +73,7 @@ export function useLiveData<T>(
     reload();
     const interval = setInterval(() => {
       if (document.visibilityState === "visible") reload();
-    }, 45_000);
+    }, 10_000);
     const onFocus = () => reload();
     window.addEventListener("focus", onFocus);
     window.addEventListener("online", onFocus);

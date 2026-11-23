@@ -342,3 +342,17 @@ describe("Validación de QR", () => {
     expect((await placeOrder(R.tables[0].qr_token, [{ product_id: R.products[0].id, quantity: 1 }])).error?.message).toBe("QR_INVALID");
   });
 });
+
+describe("Estadísticas", () => {
+  it("solo cuentan pedidos aceptados o posteriores y no cruzan restaurantes", async () => {
+    const R = await createTestRestaurant("st");
+    const burger = R.products.find((x) => x.name === "Hamburguesa")!;
+    await placeOrder(R.tables[0].qr_token, [{ product_id: burger.id, quantity: 5 }]); // queda PENDING
+    const ok = await R.waiter.rpc("staff_create_order", { p_table_id: R.tables[1].id, p_items: [{ product_id: burger.id, quantity: 1 }], p_idempotency_key: idemKey() });
+    expect(ok.error).toBeNull();
+    const { data } = await R.owner.rpc("owner_stats", { p_restaurant_id: R.id, p_from: "2000-01-01", p_to: "2100-01-01" });
+    expect(data.billed_cents).toBe(1450);
+    expect(data.top_products).toEqual([{ name: "Hamburguesa", quantity: 1, revenue_cents: 1450 }]);
+    expect(data.orders_total).toBe(2);
+  });
+});
